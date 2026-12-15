@@ -3,7 +3,7 @@ project(MyCudaProject LANGUAGES CXX CUDA)
 
 # Add .cu files directly to your executable or library
 add_executable(my_app 
-    src/main.cu
+    src/testBlur.cu
 )
 target_include_directories(my_app PRIVATE include)
 target_compile_definitions(my_app PRIVATE IMAGE_DIR="${CMAKE_SOURCE_DIR}/images/")
