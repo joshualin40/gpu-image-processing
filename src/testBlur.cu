@@ -14,14 +14,14 @@ int main() {
         return 1;
     }
 
-    size_t rgbSize = h_in.size();
+    size_t graySize = h_in.size();
     size_t blurSize = static_cast<size_t>(width) * height;
     std::vector<unsigned char> h_out(blurSize);
 
     unsigned char *d_in, *d_out;
-    cudaMalloc(&d_in, rgbSize);
+    cudaMalloc(&d_in, graySize);
     cudaMalloc(&d_out, blurSize);
-    cudaMemcpy(d_in, h_in.data(), rgbSize, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_in, h_in.data(), graySize, cudaMemcpyHostToDevice);
 
     dim3 block(16, 16);
     dim3 grid((width + block.x - 1) / block.x, (height + block.y - 1) / block.y);
@@ -32,10 +32,10 @@ int main() {
     cudaFree(d_in);
     cudaFree(d_out);
 
-    if (!stbi_write_png(IMAGE_DIR "blur.png", width, height, 1, h_out.data(), width)) {
+    if (!stbi_write_png(IMAGE_DIR_OUT "blur.png", width, height, 1, h_out.data(), width)) {
         std::cerr << "Couldn't write output\n";
         return 1;
     }
-    std::cout << "Wrote " << IMAGE_DIR << "blur.png\n";
+    std::cout << "Wrote " << IMAGE_DIR_OUT << "blur.png\n";
     return 0;
 }

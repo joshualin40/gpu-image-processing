@@ -9,7 +9,7 @@
 int main() {
     std::vector<unsigned char> h_in; // buffer that readPPM fills
     int width, height;
-    if (!readPPM("sample.ppm", h_in, width, height)) {
+    if (!readRGB("sample.ppm", h_in, width, height)) {
         std::cerr << "Couldn't open image\n";
         return 1;
     }
@@ -32,10 +32,10 @@ int main() {
     cudaFree(d_in);
     cudaFree(d_out);
 
-    if (!stbi_write_png(IMAGE_DIR "gray.png", width, height, 1, h_out.data(), width)) {
+    if (!stbi_write_png(IMAGE_DIR_OUT "gray.png", width, height, 1, h_out.data(), width)) {
         std::cerr << "Couldn't write output\n";
         return 1;
     }
-    std::cout << "Wrote " << IMAGE_DIR << "gray.png\n";
+    std::cout << "Wrote " << IMAGE_DIR_OUT << "gray.png\n";
     return 0;
 }
