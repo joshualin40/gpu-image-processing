@@ -5,7 +5,7 @@
 
 inline bool readRGB(const std::string& file_name, std::vector<unsigned char>& pixels,
                     int& width, int& height) {
-    std::string path = std::string(IMAGE_DIR) + file_name;
+    std::string path = std::string(IMAGE_DIR_IN) + file_name;
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) {
         perror(path.c_str());
@@ -13,7 +13,7 @@ inline bool readRGB(const std::string& file_name, std::vector<unsigned char>& pi
     }
 
     int maxval;
-    if (fscanf(f, "P6 %d %d %d", &width, &height, &maxval) != 3) {
+    if (fscanf(f, "P6 %d %d %d", &width, &height, &maxval) != 3) { // if we cannot find 3 input items
         fclose(f);
         return false;
     }
@@ -27,7 +27,7 @@ inline bool readRGB(const std::string& file_name, std::vector<unsigned char>& pi
 
 inline bool readGray(const std::string& file_name, std::vector<unsigned char>& pixels,
                     int& width, int& height) {
-    std::string path = std::string(IMAGE_DIR) + file_name;
+    std::string path = std::string(IMAGE_DIR_IN) + file_name;
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) {
         perror(path.c_str());
