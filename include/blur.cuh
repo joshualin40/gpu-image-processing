@@ -7,7 +7,6 @@ void blur(unsigned char* input, unsigned char* output, int width, int height) { 
     int row = blockDim.y * blockIdx.y + threadIdx.y; 
     int col = blockDim.x * blockIdx.x + threadIdx.x; 
     if (row < height && col < width) {
-        
         float tileSum = 0;
         size_t count = 0; 
         for (int i = -R; i <= R; ++i) { 
