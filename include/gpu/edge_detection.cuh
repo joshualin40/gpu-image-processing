@@ -22,15 +22,16 @@ namespace gpu {
             float mag; 
             for (int i = -1; i <= 1; ++i) {
                 for (int j = -1; j <= 1; ++j) {
-                    int nRow = row + j; 
-                    int nCol = col + i; 
+                    int nRow = row + i; 
+                    int nCol = col + j; 
                     if (nCol >= 0 && nCol < width && nRow >= 0 && nRow < height) {
-                        gx += Gx[i][j] * input[nRow * width + nCol]; 
-                        gy += Gy[i][j] * input[nRow * width + nCol];  
+                        gx += Gx[i+1][j+1] * input[nRow * width + nCol]; 
+                        gy += Gy[i+1][j+1] * input[nRow * width + nCol];  
                     }
                 }
-                mag = sqrt(pow(gx, 2) + pow(gy, 2)); 
             }
+            mag = sqrtf(gx * gx + gy * gy); 
+            fminf(mag, 255.0f); // ensure value stays in between 0-255
 
             output[row * width + col] = mag; 
         }
