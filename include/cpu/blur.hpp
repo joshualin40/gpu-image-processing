@@ -8,8 +8,8 @@ namespace cpu {
             for (int col = 0; col < width; ++col) {
                 float tileSum = 0;
                 size_t count = 0; 
-                for (int i = -R; i <= R; ++i) { 
-                    for (int j = -R; j <= R; ++j) {
+                for (int i = -SOBEL_RADIUS; i <= SOBEL_RADIUS; ++i) { 
+                    for (int j = -SOBEL_RADIUS; j <= SOBEL_RADIUS; ++j) {
                         int nRow = row + i;
                         int nCol = col + j;
 

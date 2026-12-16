@@ -4,6 +4,7 @@
 // kernels
 #include "gpu/blur.cuh"
 #include "gpu/edge_detection.cuh"
+#include "gpu/edge_detection_optimized.cuh"
 #include "gpu/grayscale.cuh"
 #include "cpu/blur.hpp"
 #include "cpu/edge_detection.hpp"
@@ -112,6 +113,36 @@ static void GPU_EDGE_DETECTION(benchmark::State& state) {
     cudaFree(d_out); 
 }
 
+static void GPU_EDGE_DETECTION_OPTIMIZED(benchmark::State& state) {
+    std::vector<unsigned char> h_in; // our buffer holding the contents of the image
+    int width, height;
+    if (!readGray("edge_test.pgm", h_in, width, height)) {
+        std::cerr << "Couldn't open image\n"; 
+        return; 
+    }
+
+    size_t graySize = h_in.size(); 
+    size_t outSize = static_cast<size_t>(width) * height; // same as graySize
+    std::vector<unsigned char> h_out(outSize); // our buffer to be filled with the modified image 
+
+    unsigned char* d_in, *d_out; 
+    cudaMalloc(&d_in, graySize);
+    cudaMalloc(&d_out, outSize);
+    cudaMemcpy(d_in, h_in.data(), graySize, cudaMemcpyHostToDevice); // copy our buffer to the allocated VRAM block
+
+
+    dim3 block(16, 16); // 16 x 16 threads within a block 
+    dim3 grid((width + block.x - 1) / block.x, (height + block.y - 1) / block.y); // assign enough blocks for the image 
+
+    for (auto _ : state) {
+        gpu::edgeDetectionOptimized<<<grid, block>>>(d_in, d_out, width, height); 
+        cudaDeviceSynchronize(); 
+    }
+     cudaMemcpy(h_out.data(), d_out, outSize, cudaMemcpyDeviceToHost); // copy VRAM block back into our cpu buffer 
+    cudaFree(d_in); 
+    cudaFree(d_out); 
+}
+
 static void CPU_GRAYSCALE(benchmark::State& state) {
     std::vector<unsigned char> h_in; // buffer that readPPM fills
     int width, height;
@@ -162,5 +193,6 @@ BENCHMARK(CPU_BLUR);
 BENCHMARK(GPU_BLUR);
 BENCHMARK(CPU_EDGE_DETECTION);
 BENCHMARK(GPU_EDGE_DETECTION); 
+BENCHMARK(GPU_EDGE_DETECTION_OPTIMIZED); 
 BENCHMARK(CPU_GRAYSCALE);
 BENCHMARK(GPU_GRAYSCALE); 
