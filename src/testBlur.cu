@@ -1,6 +1,6 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
-#include "blur.cuh"
+#include "gpu/blur.cuh"
 #include "utility.h"
 
 #include <iostream>
@@ -25,7 +25,7 @@ int main() {
 
     dim3 block(16, 16);
     dim3 grid((width + block.x - 1) / block.x, (height + block.y - 1) / block.y);
-    blur<<<grid, block>>>(d_in, d_out, width, height);
+    gpu::blur<<<grid, block>>>(d_in, d_out, width, height);
     cudaDeviceSynchronize();
 
     cudaMemcpy(h_out.data(), d_out, blurSize, cudaMemcpyDeviceToHost);
