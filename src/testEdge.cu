@@ -1,6 +1,6 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
-#include "edge_detection.cuh"
+#include "gpu/edge_detection.cuh"
 #include "utility.h"
 
 #include <iostream> 
@@ -26,7 +26,7 @@ int main() {
 
     dim3 block(16, 16); // 16 x 16 threads within a block 
     dim3 grid((width + block.x - 1) / block.x, (height + block.y - 1) / block.y); // assign enough blocks for the image 
-    edgeDetection<<<grid, block>>>(d_in, d_out, width, height); 
+    gpu::edgeDetection<<<grid, block>>>(d_in, d_out, width, height); 
 
     cudaMemcpy(h_out.data(), d_out, outSize, cudaMemcpyDeviceToHost); // copy VRAM block back into our cpu buffer 
     cudaDeviceSynchronize(); 
